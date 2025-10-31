@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: @application.name@
+  config:
+    import: classpath:cache.yml,classpath:config.yml,classpath:limiter.yml
+  cloud:
+    gateway:
+      server:
+        webflux:
+          default-filters:
+            - DedupeResponseHeader=Access-Control-Allow-Origin, RETAIN_UNIQUE
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                          allowedHeaders: '*'
+                          allowedMethods: '*'
+                          allowedOrigins: '*'
+          routes:
+            - id: nfturbo-auth
+                      uri: lb://nfturbo-auth
+                      predicates:
+                        - Path=/auth/**,/token/**
+server:
+  port: 8081
